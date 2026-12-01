@@ -28,13 +28,14 @@ Five answers recorded. Two things I would change:
 | warm-up | how far in 20 min | where I stalled |
 |---|---|---|
 | 1 counter_provider | all 5 steps, works | did not stall |
-| 2 list_states | | |
+| 2 list_states | all 5 steps, works in all three modes (fail with Retry, empty, normal) | did not stall |
 | 3 form_validation | | |
 
 What I would say at minute eighteen:
 - counter_provider: one count on both screens, through one ChangeNotifier above MaterialApp. watch in build, read in onPressed. I commit what I have.
+- list_states: the repository comes in through the constructor, no mounted in the model. load uses try / catch / finally, a switch on the state drives the screen. I ran fail, empty and normal data. I commit what I have.
 
-Warm-up 2, second attempt two days later: first ... min, second ... min, difference ... min.
+Warm-up 2, second attempt two days later: first 1 min, second ... min, difference ... min.
 
 ## Level 5 - story told to the group
 
