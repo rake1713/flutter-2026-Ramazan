@@ -7,17 +7,17 @@ Starred (*) = took more than 40 seconds or started with "it depends", rehearse a
 
 **1. StatelessWidget vs StatefulWidget?**
 A StatelessWidget only draws what it gets in its constructor, a StatefulWidget has a State object that keeps data between builds.
-In Practice 10 `StudentsScreen` is Stateful because it keeps `_students` and `_error`, `UserTile` in Practice 13 is Stateless because it only shows one user.
+In Practice 10 `StudentsScreen` in `students_screen.dart` is Stateful because it keeps `_students` and `_error`, `UserTile` in Practice 13 (`user_tile.dart`) is Stateless because it only shows one user.
 The widget itself is rebuilt all the time, only the State survives, that is why the data lives in the State and not in the widget.
 
 **2. What is BuildContext?**
 It is the position of a widget in the tree.
-I use it in `context.watch<UsersModel>()` and `Navigator.of(context)`, both look up the tree from that position.
+I use it in `context.watch<UsersModel>()` in `users_screen.dart` and in `Navigator.of(context)`, both look up the tree from that position.
 After an await the widget can be gone, so a context from before the await may be dead, that is why I check `context.mounted`.
 
 **3. What does setState do?**
 It runs the function that changes the fields and then marks the widget as dirty, so build runs again on the next frame.
-In Practice 10 `_load()` calls `setState(() => _students = list)` after the request.
+In Practice 10 `_load()` in `students_screen.dart` calls `setState(() => _students = list)` after the request.
 It rebuilds the whole widget under it, in Practice 9 Level 1 one tap on Add rebuilt 7 widgets, provider later brought that down.
 
 **4. Constraints go down, sizes go up?**
@@ -27,7 +27,7 @@ Without it the Column gives the list infinite height and Flutter throws "unbound
 
 **5. How does navigation work?**
 The Navigator is a stack: `push` puts a screen on top, `pop` removes it and can return a value.
-In Practice 8 the add form returns the new book with `Navigator.pop(context, book)`, in Practice 11 the user list pushes `UserDetailScreen`.
+In Practice 8 `add_book_screen.dart` returns the new book with `Navigator.of(context).pop(book)`, in Practice 11 `user_list.dart` pushes `UserDetailScreen`.
 The caller awaits the push, gets null if the user pressed Back, and must check mounted before using context.
 
 **6. How do you validate a form?**
@@ -37,12 +37,12 @@ Controllers are created once in State and disposed in `dispose()`, otherwise the
 
 **7. Where should state live?**
 Ephemeral state lives in one widget's State, state that several screens need is lifted up or provided.
-The search text in Practice 9 is ephemeral (`_query` in `_BooksScreenState`), the cart is provided with `ChangeNotifierProvider`.
+The search text in Practice 9 is ephemeral (`_query` in `_BooksScreenState`, `books_screen.dart`), the cart is provided with `ChangeNotifierProvider` in `main.dart`.
 The rule: put it as high as the highest widget that needs it, and not higher.
 
 **8. What is a ChangeNotifier?**
 A class that keeps data and calls `notifyListeners()` when it changes.
-`UsersModel` in Practice 11 extends it: `load()` sets loading, error and items and notifies.
+`UsersModel` in Practice 11 (`users_model.dart`) extends it: `load()` sets loading, error and items and notifies.
 It knows nothing about widgets, no BuildContext and no mounted, so it can be tested with a plain `test()`.
 
 **9. What does provider do?**
@@ -52,17 +52,17 @@ In `main.dart` `ChangeNotifierProvider(create: (_) => UsersModel(repo)..load())`
 
 **10. watch, read, select?**
 `watch` subscribes the widget, `read` takes the object once without subscribing, `select` subscribes to one value only.
-`watch` is in build (`context.watch<UsersModel>()`), `read` is in callbacks (`context.read<AuthModel>().login(...)`), `select` is on the cart badge in Practice 9.
+`watch` is in build (`context.watch<UsersModel>()`), `read` is in callbacks (`context.read<AuthModel>().login(...)`), `select` is on the cart badge in Practice 9 (`cart_badge.dart`).
 `read` in build compiles but never updates, `watch` in onPressed throws "Tried to listen to a value exposed with provider, from outside of the widget tree".
 
 **11. Future vs Stream?**
 A Future gives one value later, a Stream gives many values over time.
-`fetchStudents()` in Practice 10 is a Future, `countdown(10)` is a Stream made with `async*` and `yield`.
+`fetchStudents()` in Practice 10 (`fake_api.dart`) is a Future, `countdown(10)` in `countdown.dart` is a Stream made with `async*` and `yield`.
 A `listen` subscription must be cancelled in `dispose`, otherwise it keeps running after the screen is gone, StreamBuilder cancels for you.
 
 **12. What happens after await?**
 The function pauses, the app keeps drawing, and the rest of the function runs later when the Future completes.
-In `_load()` the line after `await _api.fetchStudents()` runs two seconds later.
+In `_load()` in `students_screen.dart` the line after `await _api.fetchStudents()` runs two seconds later.
 By then the user may have left, so before setState I check `if (!mounted) return`.
 
 **13. Why is the Future of a FutureBuilder a field?**
@@ -77,17 +77,17 @@ In Practice 13 I planted lat as a number and got "type 'double' is not a subtype
 
 **15. How do you parse JSON into a model?**
 A `fromJson` factory that casts every field, nested objects get their own fromJson, and `toJson` goes back.
-`User.fromJson` calls `Address.fromJson`, which calls `Geo.fromJson`.
+`User.fromJson` in `user.dart` calls `Address.fromJson`, which calls `Geo.fromJson`.
 Every `as` is a claim: when the server breaks it, the error names the field, and the repository turns it into BadResponseException.
 
 **16. Why a repository, and why does ApiClient take an http.Client?**
 The repository is the only place that knows URLs and JSON, screens get models or my exceptions.
-`ApiClient(this._store, {http.Client? client})` uses the client it gets, or creates a real one.
+`ApiClient(this._store, {http.Client? client})` in `api_client.dart` uses the client it gets, or creates a real one.
 Because of that a test passes `MockClient` and checks 404, 500 and SocketException without the internet.
 
 **17. How do you handle network errors?**
 `ApiClient` turns them into my own `sealed class ApiException`: no connection, 401, 404, 5xx, bad response.
-`_send` has a 10 second timeout, `_check` looks at the status before the body, and `UsersErrorView` switches on the error.
+`_send` in `api_client.dart` has a 10 second timeout, `_check` looks at the status before the body, and `UsersErrorView` in `users_error_view.dart` switches on the error.
 Because the class is sealed, the switch has no default: if I add a new error, the screen does not compile until I handle it.
 
 **18. shared_preferences, secure storage, files?**
