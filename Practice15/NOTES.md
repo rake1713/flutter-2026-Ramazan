@@ -12,7 +12,7 @@ A classmate's profile (who, and what I would ask first):
 
 ## Level 2 - CV
 
-docs/cv.pdf or link:
+docs/cv.pdf or link: [docs/cv.pdf](docs/cv.pdf)
 
 Person who hires developers, "what would you ask me first?":
 Person who does not:
