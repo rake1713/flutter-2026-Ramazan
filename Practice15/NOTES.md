@@ -27,11 +27,12 @@ Five answers recorded. Two things I would change:
 
 | warm-up | how far in 20 min | where I stalled |
 |---|---|---|
-| 1 counter_provider | | |
+| 1 counter_provider | all 5 steps, works | did not stall |
 | 2 list_states | | |
 | 3 form_validation | | |
 
 What I would say at minute eighteen:
+- counter_provider: one count on both screens, through one ChangeNotifier above MaterialApp. watch in build, read in onPressed. I commit what I have.
 
 Warm-up 2, second attempt two days later: first ... min, second ... min, difference ... min.
 
